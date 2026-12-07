@@ -27,9 +27,16 @@
 ## Exercice 2 — Premier déploiement
 
 3. Quels objets Kubernetes ont été créés par `kubectl create deployment` ? (indice : `kubectl get all`)
+   > `kubectl create deployment web --image=nginx` a créé 3 objets en cascade :
+   > - un **Deployment** `web`, qui décrit l'état désiré (image nginx, 1 réplica) ;
+   > - un **ReplicaSet** `web-68d995574f`, créé par le Deployment, qui maintient le bon nombre de pods (le suffixe est un hash du template de pod) ;
+   > - un **Pod** `web-68d995574f-xxxxx`, créé par le ReplicaSet, qui exécute le conteneur nginx.
    >
+   > Le **Service** `web` (ClusterIP 10.43.46.52, port 80) n'est pas créé par `create deployment` mais par `kubectl expose`. Le Service `kubernetes` existait déjà : c'est l'accès interne à l'API Server.
 4. Vous avez supprimé le pod `web-...` : que s'est-il passé, et pourquoi ?
+   > En observant avec `kubectl get pods -w`, le pod supprimé `web-68d995574f-lp9xd` est passé en `Terminating` puis `Completed`. Au même moment, un nouveau pod `web-68d995574f-qsrj6` a été créé et est passé de `Pending` à `ContainerCreating` puis `Running`, en environ 1 seconde. Le nom a changé : même préfixe (celui du ReplicaSet), autre suffixe.
    >
+   > C'est le ReplicaSet qui l'a recréé. Il vérifie en permanence que le nombre de pods réels correspond au nombre désiré (1). Dès qu'il en manque un, il en crée un nouveau : c'est la **boucle de réconciliation** (état désiré contre état réel), qui assure l'auto-réparation. Le pod est remplacé, pas redémarré : c'est un objet neuf, avec un nouveau nom et une nouvelle IP.
 
 ## Exercice 3 — Modifier un conteneur en direct
 
