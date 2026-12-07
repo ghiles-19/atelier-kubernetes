@@ -72,9 +72,9 @@
 ## Exercice 6 — Portainer & Mario
 
 12. URL publique de votre Mario :
-    >
+    > https://supreme-umbrella-5gqwxj75r7wxf779p-8585.app.github.dev/
 13. Retrouvez le Deployment `mario` en ligne de commande. Portainer et `kubectl` parlent-ils au même composant ? Lequel ?
-    >
+    > Oui, `kubectl get deploy mario` le montre comme les autres. C'est un Deployment normal, avec juste quelques labels ou annotations ajoutés par Portainer. À l'inverse, Portainer marque `site` et `web` comme « External » parce qu'ils ont été créés avec kubectl. Les deux passent par le même composant, l'API Server : Portainer n'est qu'une interface graphique au-dessus.
 
 ## Bonus (facultatif)
 
