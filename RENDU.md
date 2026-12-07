@@ -79,8 +79,11 @@
 ## Bonus (facultatif)
 
 14. Bonus réalisés et remarques :
-    >
+    > **A** : Ingress `site` via Traefik sur le port 8081. Quand on supprime des pods, le site reste accessible : l'Ingress passe par le Service, qui envoie vers les pods prêts, contrairement au port-forward qui est attaché à un seul pod.
+    > **B** : ajout d'une readinessProbe HTTP sur `/` et de requests/limits (50m/100m CPU, 32Mi/64Mi RAM). Si la probe pointe vers `/nope`, nginx répond 404, le pod reste `Running` mais en `0/1` (pas Ready), il ne reçoit pas de trafic et le rolling update reste bloqué.
+    > **C** : avec `drain`, les pods de `agent-0` ont été évincés et recréés sur les autres nœuds (le nœud passe en SchedulingDisabled). Après `uncordon`, ils ne reviennent pas tout seuls : Kubernetes ne rééquilibre pas les pods qui tournent déjà, seuls les nouveaux pods pourront aller sur `agent-0`.
+    > **D** : namespace `prod` créé avec une 2ᵉ copie du site. Dans Portainer, on voit deux `site` séparés par namespace : mêmes noms, mais des objets isolés.
 
 ---
 
-**Score obtenu avec `./scripts/check.sh` :** 15 / 18
+**Score obtenu avec `./scripts/check.sh` :** 18 / 18
