@@ -58,12 +58,16 @@
 
 9. Sur quels nœuds se trouvent vos 3 réplicas ? Collez la sortie de `kubectl get pods -l app=site -o wide`.
    ```
-
+   NAME                   READY   STATUS    RESTARTS   AGE    IP          NODE               NOMINATED NODE   READINESS GATES
+   site-75775484b-4qt4p   1/1     Running   0          7s     10.42.2.7   k3d-lab-server-0   <none>           <none>
+   site-75775484b-csxns   1/1     Running   0          4m1s   10.42.0.9   k3d-lab-agent-0    <none>           <none>
+   site-75775484b-tk2lj   1/1     Running   0          7s     10.42.1.6   k3d-lab-agent-1    <none>           <none>
    ```
+   > Répartis sur : k3d-lab-agent-0, k3d-lab-agent-1, k3d-lab-server-0. C'est le scheduler qui choisit.
 10. Avec l'image `nginx:9.99`, quel statut avait le pod ? Quelle commande vous a donné la cause ?
-    >
+    > Le nouveau pod était en `ImagePullBackOff` (ErrImagePull puis ImagePullBackOff). La cause se trouve dans les Events de `kubectl describe pod -l app=site` : l'image `nginx:9.99` n'existe pas, donc Kubernetes n'arrive pas à la télécharger.
 11. Pendant la panne, le site restait-il accessible ? Pourquoi ?
-    >
+    > Oui. Avec le rolling update, Kubernetes ne supprime les anciens pods que quand les nouveaux sont prêts. Le nouveau pod n'a jamais démarré, donc les 3 pods en 1.28 ont continué à servir le site.
 
 ## Exercice 6 — Portainer & Mario
 
