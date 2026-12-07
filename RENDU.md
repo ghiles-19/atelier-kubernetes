@@ -45,7 +45,7 @@
    >
    > Le système de fichiers d'un conteneur est **éphémère**. La modification faite avec `kubectl exec` n'existait que dans la couche en écriture de ce conteneur précis. Le ReplicaSet a recréé un pod neuf à partir de l'image `nginx` d'origine, qui ne contient pas la modification. Toute modification manuelle dans un conteneur est donc perdue à son remplacement : il faut décrire le contenu en dehors du conteneur (image, ConfigMap, volume).
 6. Pourquoi le `port-forward` a-t-il cessé de fonctionner après la suppression du pod ?
-   > Même lancé sur `svc/web`, un `kubectl port-forward` ne passe pas par le load balancing du Service. Au démarrage, il choisit **un seul pod** derrière le Service et ouvre un tunnel directement vers lui, via l'API Server et le kubelet du nœud. Quand ce pod est supprimé, le tunnel pointe vers un pod qui n'existe plus : les connexions échouent (erreur visible dans `/tmp/web.log`), et le tunnel ne bascule pas automatiquement vers le nouveau pod. Il faut le relancer pour qu'il s'attache au nouveau pod.
+   > Même lancé sur `svc/web`, un `kubectl port-forward` ne passe pas par le load balancing du Service. Au démarrage, il choisit **un seul pod** derrière le Service et ouvre un tunnel directement vers lui, via l'API Server et le kubelet du nœud. Quand ce pod est supprimé, le tunnel pointe vers un pod qui n'existe plus : les connexions échouent (l'erreur n'apparaît dans `/tmp/web.log` qu'au moment où une requête passe par le tunnel), et le tunnel ne bascule pas automatiquement vers le nouveau pod. Il faut le relancer pour qu'il s'attache au nouveau pod.
 
 ## Exercice 4 — Déclaratif
 
