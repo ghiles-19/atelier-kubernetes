@@ -2,17 +2,27 @@
 
 > Complétez ce fichier au fil de l'atelier, puis faites un commit et un push (voir la section « Rendu » du README).
 
-**Nom / Prénom :**
-**Groupe :**
+**Nom / Prénom :** SAMAH Lounes
+**Groupe :** RS1
 
 ---
 
 ## Exercice 1 — Cluster
 
 1. Combien de nœuds affiche `kubectl get nodes` ? Quel est le rôle de chacun ?
+   > 3 nœuds, tous `Ready` (k3s v1.35.5) :
+   > - `k3d-lab-server-0` (172.18.0.2) : rôle `control-plane`. Il héberge l'API Server, le scheduler et le stockage de l'état du cluster.
+   > - `k3d-lab-agent-0` (172.18.0.4) et `k3d-lab-agent-1` (172.18.0.3) : rôle `<none>`, ce sont les workers qui exécutent les pods.
    >
+   > Avec k3s, le control-plane n'a pas de taint par défaut et peut aussi exécuter des pods (par exemple `metrics-server` et un `svclb-traefik` tournent sur `server-0`).
 2. Que montre `docker ps` ? Qu'est-ce qu'un « nœud » dans k3d, concrètement ?
+   > `docker ps` montre 4 conteneurs :
+   > - `k3d-lab-server-0`, `k3d-lab-agent-0`, `k3d-lab-agent-1` (image `rancher/k3s:v1.35.5-k3s1`) ;
+   > - `k3d-lab-serverlb` (image `k3d-proxy`), le load balancer qui redirige le port 8081 du Codespace vers le port 80 du cluster. Ce n'est pas un nœud Kubernetes.
    >
+   > Concrètement, dans k3d, un nœud est un conteneur Docker qui fait tourner k3s, avec son propre runtime containerd à l'intérieur. Ses IP en 172.18.0.x sont celles du réseau Docker `k3d-lab`. On simule donc plusieurs machines sur une seule VM. Les pods tournent à l'intérieur de ces conteneurs et ont des IP en 10.42.x.x.
+   >
+   > Sur le cluster « vide », 9 pods système tournent déjà dans le namespace `kube-system` : coredns, local-path-provisioner, metrics-server, traefik, 3 × svclb-traefik et 2 jobs `helm-install-*` en `Completed`.
 
 ## Exercice 2 — Premier déploiement
 
